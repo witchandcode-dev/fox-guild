@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10131e" />
+  <title>Лисья гильдия — игра о настоящих целях</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0e1019; --panel:#191c2b; --panel2:#222538; --line:#363952;
+      --text:#f4efe9; --muted:#a9a9bb; --amber:#f5b86b; --red:#e77c89;
+      --green:#77d1ad; --purple:#ad9df5; --shadow:0 18px 48px #05071366;
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -5%,#30223e 0%,transparent 42%),radial-gradient(ellipse at -5% 55%,#1d303a70 0%,transparent 45%),var(--bg);color:var(--text);line-height:1.45}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.42;cursor:not-allowed}
+    .shell{max-width:1180px;margin:0 auto;padding:32px 22px 65px}
+    .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+    .eyebrow{font-size:.77rem;letter-spacing:.23em;text-transform:uppercase;font-weight:800;color:var(--amber);margin:0 0 6px}
+    h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;line-height:1.05;margin:0}
+    .subtitle{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+    .head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+    .button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 14px;font-weight:700;transition:background .15s,transform .15s}
+    .button:hover:not(:disabled){background:#34374d;transform:translateY(-1px)}
+    .button.primary{background:linear-gradient(115deg,#ffd494,#eaa460);color:#322318;border-color:transparent}
+    .button.primary:hover:not(:disabled){background:linear-gradient(115deg,#ffe1b4,#f4b77a)}
+    .button.ghost{background:transparent}
+    .button.small{font-size:.82rem;padding:8px 11px}
+    .button.tiny{font-size:.78rem;padding:6px 9px;border-radius:9px}
+    .button.danger{color:#ffb1b8;border-color:#7d4550}
+    .button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffd494;outline-offset:3px}
+    .layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+    .stack{display:grid;gap:18px}
+    .card{background:linear-gradient(155deg,#202234 0%,#181b28 100%);border:1px solid var(--line);border-radius:21px;padding:22px;box-shadow:var(--shadow)}
+    .card.headline{background:radial-gradient(ellipse at right top,#4c30474d,transparent 70%),linear-gradient(145deg,#28283b,#1a1d2b)}
+    .section-head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:15px}
+    .section-head h2{font-size:1.13rem;letter-spacing:-.02em;margin:0}
+    .overline{color:var(--amber);letter-spacing:.12em;text-transform:uppercase;font-size:.73rem;font-weight:800}
+    .muted{color:var(--muted)}
+    .mission-title{font-size:1.6rem;letter-spacing:-.03em;margin:10px 0 6px}
+    .mission-desc{color:#d5d0d5;margin:6px 0 18px;white-space:pre-wrap}
+    .empty{color:var(--muted);padding:16px;border:1px dashed #53546c;border-radius:13px;font-size:.92rem}
+    .meta-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+    .pill{font-size:.76rem;padding:5px 10px;border-radius:999px;background:#3a3547;color:#e8cba9;font-weight:750}
+    .pill.success{background:#234839;color:#a6eacb}
+    .progress{height:13px;background:#0e101b;border:1px solid #37394c;border-radius:999px;overflow:hidden}
+    .progress .fill{height:100%;width:0%;background:linear-gradient(90deg,#f9aa76,#f7d58d);transition:width .5s ease}
+    .progress.green .fill{background:linear-gradient(90deg,#5fc3ac,#a1e2b4)}
+    .progress.purple .fill{background:linear-gradient(90deg,#8b7ce0,#c09df9)}
+    .boss{border:1px solid #45415a;background:#201e31;border-radius:16px;padding:16px;margin-top:12px}
+    .archive-list{display:grid;gap:12px;max-height:55vh;overflow-y:auto;padding:2px 3px 4px 0}
+    .archive-item{border:1px solid #4b465e;background:#242538;border-radius:14px;padding:15px;display:grid;gap:8px}
+    .archive-title{font-weight:770;overflow-wrap:anywhere}
+    .archive-meta{color:var(--muted);font-size:.8rem}
+    .archive-item .button{justify-self:start}
+
+    .boss-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .boss-name{font-weight:750;font-size:1.02rem;overflow-wrap:anywhere}
+    .boss-desc{font-size:.83rem;color:var(--muted);margin:5px 0 10px}
+    .label-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.79rem;color:var(--muted);margin:9px 0 7px}
+    .boss-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .health-top{display:flex;align-items:center;justify-content:space-between;margin:9px 0}
+    .health-number{font-size:2rem;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+    .health-number small{font-weight:550;font-size:.95rem;color:var(--muted)}
+    .care-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+    .care{border:1px solid var(--line);background:#292c40;color:var(--text);border-radius:13px;text-align:left;padding:13px 12px;display:grid;gap:5px}
+    .care:hover:not(:disabled){background:#35384e}
+    .care strong{font-size:.88rem}
+    .care span{color:var(--muted);font-size:.74rem}
+    .care-top{display:flex;gap:8px;align-items:center}
+    .care-icon{font-size:1.18rem}
+    .mini{font-size:.79rem;color:var(--muted);line-height:1.5;margin:13px 0 0}
+    .xp-card{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+    .level{font-size:1.85rem;font-weight:800;letter-spacing:-.04em}
+    .quest{display:flex;gap:12px;align-items:flex-start;border:1px solid #3c3d53;border-radius:14px;padding:13px 12px;margin:10px 0;background:#222537}
+    .quest.done{opacity:.72;background:#202a33}
+    .quest input{width:21px;height:21px;accent-color:var(--green);margin:2px 0 0;flex-shrink:0;cursor:pointer}
+    .quest-main{flex:1;min-width:0}
+    .quest-title{font-weight:690;overflow-wrap:anywhere}
+    .quest.done .quest-title{text-decoration:line-through;color:#b8c5c3}
+    .quest-boss{color:#c3b4e8;font-size:.79rem;margin-top:4px}
+    .quest-delete{background:transparent;color:var(--muted);border:0;font-size:1.25rem;line-height:1;padding:2px 5px}
+    .quest-delete:hover{color:#ffb4bc}
+    .small-note{font-size:.83rem;color:#c5bec7}
+    select{min-width:160px;max-width:100%;background:#27293b;border:1px solid #4d4a62;color:var(--text);border-radius:11px;padding:9px}
+    dialog{border:1px solid #585267;background:linear-gradient(160deg,#292a3c,#191c2b);color:var(--text);padding:0;border-radius:20px;max-width:min(95vw,490px);width:100%;box-shadow:0 28px 90px #000b}
+    dialog::backdrop{background:#050611b5;backdrop-filter:blur(5px)}
+    dialog form{padding:25px}
+    dialog h2{margin:0 0 6px;font-size:1.4rem}
+    dialog p{color:var(--muted);margin:0 0 21px;font-size:.9rem}
+    .field{display:grid;gap:6px;margin:14px 0}
+    .field label{font-size:.85rem;font-weight:750}
+    .field input,.field textarea,.field select{background:#111422;border:1px solid #55546a;color:var(--text);border-radius:10px;padding:12px;max-width:100%;width:100%}
+    .field textarea{min-height:86px;resize:vertical}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+    .footer{color:#9a9cac;text-align:center;margin-top:32px;font-size:.8rem}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,25px);background:#313646;border:1px solid #787084;border-radius:12px;padding:11px 18px;color:white;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;max-width:calc(100vw - 32px);text-align:center}
+    .toast.visible{opacity:1;transform:translate(-50%,0)}
+    .legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .help{margin-top:18px;padding:18px 20px;border:1px solid #353d51;border-radius:15px;background:#17202b88;color:#c0c6d0;font-size:.86rem}
+    .help summary{font-weight:750;cursor:pointer;color:#ebd6bc}
+    .help p{margin-bottom:0}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.shell{padding:25px 14px 50px}.card{padding:18px}.head-actions{justify-content:flex-start}.topbar{margin-bottom:18px}}
+    @media(max-width:420px){h1{font-size:2rem}.button{padding:9px 12px}.section-head{align-items:flex-start}.section-head h2{font-size:1.05rem}.care{padding:11px 9px}.care strong{font-size:.83rem}.shell{padding:23px 10px 42px}.card{border-radius:16px;padding:16px}.mission-title{font-size:1.38rem}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">✦ Жизнь как приключение</p>
+        <h1>Лисья гильдия <span aria-hidden="true">🦊</span></h1>
+        <p class="subtitle">Миссия — это мечта. Боссы — важные этапы. Квесты — шаги к ним.</p>
+      </div>
+      <div class="head-actions">
+        <button class="button small ghost" data-action="export">↓ Сохранить прогресс</button>
+        <button class="button small ghost" data-action="import">↑ Загрузить</button>
+        <button class="button small ghost" data-action="show-archive" id="archiveBtn">▤ Архив</button>
+        <button class="button small primary" data-action="add-mission">+ Миссия</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card headline" aria-labelledby="mission-heading">
+          <div class="section-head">
+            <h2 id="mission-heading">✧ Текущая миссия</h2>
+            <select id="missionSelect" aria-label="Выбрать миссию"></select>
+          </div>
+          <div id="missionView"></div>
+        </section>
+        <section class="card" aria-labelledby="boss-heading">
+          <div class="section-head">
+            <h2 id="boss-heading">⚔ Битвы с боссами</h2>
+            <button class="button small" data-action="add-boss" id="addBoss">+ Босс</button>
+          </div>
+          <p class="small-note">Каждый босс — важный рубеж миссии. Привязанные квесты ослабляют его; победу подтверждаешь ты сама.</p>
+          <div id="bossList"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="health-heading">
+          <div class="section-head">
+            <h2 id="health-heading">♥ Полоса здоровья</h2>
+            <span class="pill" id="todayLabel"></span>
+          </div>
+          <div class="health-top">
+            <span class="health-number" id="healthNumber">— <small>/ 100 HP</small></span>
+            <span id="healthState" class="pill"></span>
+          </div>
+          <div class="progress green" role="progressbar" aria-label="Игровое здоровье" aria-valuemin="0" aria-valuemax="100" id="healthBar"><div class="fill" id="healthFill"></div></div>
+          <p class="small-note" style="margin-bottom:0">HP убывают с первого открытия игры за день — даже если закрыть вкладку. Забота о себе пополняет запас.</p>
+          <div class="care-grid" id="careGrid"></div>
+          <p class="mini">Это игровые очки, не медицинская оценка. Пропущенный день ничего не обнуляет. Никаких штрафов.</p>
+        </section>
+
+        <section class="card" aria-labelledby="quests-heading">
+          <div class="section-head">
+            <h2 id="quests-heading">✦ Квесты на сегодня</h2>
+            <button class="button small" data-action="add-quest" id="addQuest">+ Квест</button>
+          </div>
+          <div id="questCount" class="small-note"></div>
+          <div id="questList"></div>
+        </section>
+        <section class="card">
+          <div class="section-head"><h2>✧ Опыт персонажа</h2><span class="pill" id="totalXp">0 XP</span></div>
+          <div class="xp-card"><span class="level" id="levelText">Уровень 1</span><span class="muted" id="xpNext">0 / 200 XP</span></div>
+          <div class="progress purple" style="margin-top:13px"><div class="fill" id="xpFill"></div></div>
+          <p class="mini">Квест +15 XP · победа над боссом +100 XP · выполненная миссия +250 XP · забота о себе +3 XP.</p>
+        </section>
+      </div>
+    </div>
+
+    <details class="help">
+      <summary>Как играть и где хранятся данные</summary>
+      <p>Создай миссию — большую цель. Добавь к ней боссов — значимые результаты, которые действительно нужно получить. Создай повторяющиеся ежедневные квесты и привяжи их к боссам. Каждый отмеченный день по привязанному квесту наносит боссу один удар. Когда все удары нанесены, можно отметить реальное завершение этапа. После победы над всеми боссами миссию можно завершить.</p>
+      <p>HP начинают день с 60 очков и постепенно снижаются на 3 очка в час с первого открытия игры за день (в расчёте не больше 18 часов). Вода +5 (до 8 отметок в день), еда +12 (до 3), движение +14 (один раз), сон +28 (один раз). Утром нового дня шкала рассчитывается заново; это не попытка измерить самочувствие.</p>
+      <p>Миссию, которая стала неактуальной, можно перенести в архив. Там останутся все её боссы, квесты, прошлые отметки и заработанный XP. Из архива миссия возвращается одним нажатием, без обнуления прогресса.</p>
+      <p>Прогресс сохраняется только в браузере на этом устройстве. Для резервной копии нажми «Сохранить прогресс»: получишь JSON-файл, который потом можно загрузить обратно. Не очищай данные браузера, пока не сделала копию. Сохранения версии 0.1 подходят для этой версии.</p>
+    </details>
+    <p class="footer">Версия 0.2 · Без аккаунта, без сети, без давления · Сделано для маленьких побед</p>
+  </main>
+
+  <dialog id="missionDialog">
+    <form id="missionForm">
+      <h2>✧ Новая миссия</h2><p>Большая цель, к которой ты хочешь прийти.</p>
+      <div class="field"><label for="missionTitle">Название миссии</label><input id="missionTitle" name="title" placeholder="Например: Начать карьеру в кибербезопасности" maxlength="100" required autofocus></div>
+      <div class="field"><label for="missionDetails">Что будет означать победу?</label><textarea id="missionDetails" name="details" maxlength="500" placeholder="Опиши результат своими словами"></textarea></div>
+      <div class="dialog-actions"><button class="button" type="button" data-action="close-modal">Отмена</button><button class="button primary" type="submit">Создать миссию</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="bossDialog">
+    <form id="bossForm">
+      <h2>⚔ Новый босс</h2><p>Важный результат на пути к миссии.</p>
+      <div class="field"><label for="bossTitle">Как зовут босса?</label><input id="bossTitle" name="title" maxlength="100" placeholder="Например: Получить первый сертификат" required></div>
+      <div class="field"><label for="bossDetails">Как понять, что он побеждён?</label><textarea id="bossDetails" name="details" maxlength="300" placeholder="Конкретный критерий завершения"></textarea></div>
+      <div class="field"><label for="bossSteps">Сколько шагов-квестов нужно для подготовки?</label><select id="bossSteps" name="steps"><option value="3">3 удара — небольшой этап</option><option value="5" selected>5 ударов — обычный этап</option><option value="10">10 ударов — крупный этап</option><option value="20">20 ударов — эпический этап</option></select></div>
+      <div class="dialog-actions"><button class="button" type="button" data-action="close-modal">Отмена</button><button class="button primary" type="submit">Добавить босса</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="questDialog">
+    <form id="questForm">
+      <h2>✦ Новый квест</h2><p>Небольшое действие, которое можно отмечать каждый день.</p>
+      <div class="field"><label for="questTitle">Название квеста</label><input id="questTitle" name="title" maxlength="110" placeholder="Например: 30 минут TryHackMe" required></div>
+      <div class="field"><label for="questBoss">К какому боссу ведёт?</label><select id="questBoss" name="bossId"></select></div>
+      <div class="dialog-actions"><button class="button" type="button" data-action="close-modal">Отмена</button><button class="button primary" type="submit">Добавить квест</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="archiveDialog" aria-labelledby="archiveHeading">
+    <div style="padding:25px">
+      <h2 id="archiveHeading" style="margin:0 0 7px">▤ Архив миссий</h2>
+      <p class="small-note" style="margin:0 0 18px">Ничего не пропадает: здесь остаются боссы, квесты, отметки и заработанный опыт.</p>
+      <div id="archiveList" class="archive-list"></div>
+      <div class="dialog-actions"><button class="button" type="button" data-action="close-modal">Закрыть</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const KEY = 'fox_guild_save_v1';
+    const $ = id => document.getElementById(id);
+    const limits = {water:8, food:3, move:1, sleep:1};
+    const rewards = {water:5, food:12, move:14, sleep:28};
+    const careLabels = {water:'Вода',food:'Приём пищи',move:'Тренировка',sleep:'Сон'};
+    const careIcons = {water:'💧',food:'🍽️',move:'✨',sleep:'🌙'};
+    const uid = () => globalThis.crypto?.randomUUID?.() || ('id-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+    const today = () => {const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+    const blank = () => ({version:2,missions:[],bosses:[],quests:[],care:{},dayStarts:{},activeMissionId:null});
+    const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const clamp = (n,low,hi)=>Math.max(low,Math.min(hi,n));
+    let state = blank();
+    let toastTimer;
+    function toast(message){const el=$('toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2600);}
+    function valid(v){return v && typeof v==='object' && Array.isArray(v.missions) && Array.isArray(v.bosses) && Array.isArray(v.quests) && v.care && typeof v.care==='object';}
+    function load(){try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(valid(parsed))state=parsed;}}catch(e){toast('Не удалось прочитать сохранение.');} normalize();ensureDayStart();save();}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Не удалось сохранить: проверь настройки браузера.');}}
+    function normalize(){
+      if(!Array.isArray(state.missions))state.missions=[];
+      if(!Array.isArray(state.bosses))state.bosses=[];
+      if(!Array.isArray(state.quests))state.quests=[];
+      if(!state.care||typeof state.care!=='object')state.care={};
+      if(!state.dayStarts||typeof state.dayStarts!=='object')state.dayStarts={};
+      state.version=2;
+      // Старые сохранения без archivedAt считаются активными.
+      const available=state.missions.filter(m=>!m.archivedAt);
+      if(!available.some(m=>m.id===state.activeMissionId))state.activeMissionId=available[0]?.id||null;
+    }
+    const active = () => state.missions.find(m=>m.id===state.activeMissionId&&!m.archivedAt) || null;
+    const missionsBosses = () => state.bosses.filter(b=>b.missionId===state.activeMissionId);
+    const missionsQuests = () => state.quests.filter(q=>q.missionId===state.activeMissionId);
+    function ensureDayStart(){const key=today();if(!state.dayStarts[key])state.dayStarts[key]=new Date().toISOString();}
+    const countHits = bossId => state.quests.filter(q=>q.bossId===bossId).reduce((s,q)=>s+(Array.isArray(q.doneDates)?q.doneDates.length:0),0);
+    function careToday(){const key=today();if(!state.care[key])state.care[key]={water:0,food:0,move:0,sleep:0};return state.care[key];}
+    function hp(){
+      ensureDayStart();
+      const hours=clamp((Date.now()-new Date(state.dayStarts[today()]).getTime())/3600000,0,18);
+      const c=careToday();
+      const gain=Object.keys(limits).reduce((s,k)=>s+clamp(Number(c[k])||0,0,limits[k])*rewards[k],0);
+      return clamp(Math.round(60-hours*3+gain),0,100);
+    }
+    function xp(){
+      const questXP=state.quests.reduce((s,q)=>s+(Array.isArray(q.doneDates)?q.doneDates.length:0)*15,0);
+      const bossXP=state.bosses.filter(b=>b.defeatedAt).length*100;
+      const missionXP=state.missions.filter(m=>m.doneAt).length*250;
+      const careXP=Object.values(state.care).reduce((s,c)=>s+Object.keys(limits).reduce((q,k)=>q+clamp(Number(c?.[k])||0,0,limits[k]),0)*3,0);
+      return questXP+bossXP+missionXP+careXP;
+    }
+    function renderMission(){
+      const available=state.missions.filter(m=>!m.archivedAt);
+      const options=available.map(m=>`<option value="${esc(m.id)}" ${m.id===state.activeMissionId?'selected':''}>${esc(m.title)}${m.doneAt?' ✓':''}</option>`).join('');
+      $('missionSelect').innerHTML=options||'<option>Нет активных миссий</option>';
+      $('missionSelect').disabled=!available.length;
+      const m=active();
+      if(!m){$('missionView').innerHTML='<div class="empty">Нет активных миссий. Создай новую или верни прежнюю из архива — её прогресс сохранён.</div>';return;}
+      const b=missionsBosses(),done=b.filter(x=>x.defeatedAt).length;
+      const q=missionsQuests(),qdone=q.filter(x=>Array.isArray(x.doneDates)&&x.doneDates.includes(today())).length;
+      const canFinish=b.length>0&&b.every(x=>x.defeatedAt);
+      $('missionView').innerHTML=`<div class="overline">${m.doneAt?'Миссия выполнена':'Главный путь'}</div><h3 class="mission-title">${esc(m.title)}</h3>${m.details?`<p class="mission-desc">${esc(m.details)}</p>`:''}<div class="label-row"><span>Побеждено боссов</span><strong>${done} / ${b.length}</strong></div><div class="progress"><div class="fill" style="width:${b.length?done/b.length*100:0}%"></div></div><div class="meta-row"><span class="pill">Квестов сегодня ${qdone}/${q.length}</span>${m.doneAt?'<span class="pill success">Миссия завершена ✓</span>':''}</div><div class="meta-row" style="margin-top:16px">${m.doneAt?`<button class="button small" data-action="reopen-mission">Вернуть в работу</button>`:`<button class="button small primary" data-action="finish-mission" ${canFinish?'':'disabled'}>Завершить миссию · +250 XP</button>`}<button class="button small" data-action="archive-mission">▤ В архив</button><button class="button small danger" data-action="delete-mission">Удалить миссию</button></div>${(!m.doneAt&&!canFinish)?'<p class="mini">Победи всех боссов, чтобы завершить миссию.</p>':''}`;
+    }
+    function renderArchive(){
+      const archived=state.missions.filter(m=>m.archivedAt);
+      $('archiveBtn').textContent=`▤ Архив${archived.length?' ('+archived.length+')':''}`;
+      if(!archived.length){$('archiveList').innerHTML='<div class="empty">Архив пока пуст. Здесь будут миссии, которые больше не актуальны.</div>';return;}
+      $('archiveList').innerHTML=archived.map(m=>{
+        const b=state.bosses.filter(x=>x.missionId===m.id);
+        const q=state.quests.filter(x=>x.missionId===m.id);
+        const wins=b.filter(x=>x.defeatedAt).length;
+        return `<div class="archive-item"><div class="archive-title">${m.doneAt?'🏆':'🗃'} ${esc(m.title)}</div><div class="archive-meta">${m.doneAt?'Миссия была завершена':'Миссия неактуальна'} · Боссы: ${wins}/${b.length} · Квесты: ${q.length}</div>${m.details?`<div class="small-note">${esc(m.details)}</div>`:''}<button class="button small primary" data-action="restore-mission" data-id="${esc(m.id)}">↩ Вернуть миссию</button></div>`;
+      }).join('');
+    }
+    function renderBosses(){
+      const m=active(); $('addBoss').disabled=!m||Boolean(m.doneAt);
+      if(!m){$('bossList').innerHTML='<div class="empty">Сначала создай миссию.</div>';return;}
+      const b=missionsBosses();
+      if(!b.length){$('bossList').innerHTML='<div class="empty">Босс — это заметный результат. Например, «Готовое резюме», «Завершённый курс», «Первый клиент».</div>';return;}
+      $('bossList').innerHTML=b.map(x=>{
+        const hits=countHits(x.id),target=clamp(Number(x.steps)||5,1,100),done=Math.min(hits,target),ready=done>=target;
+        return `<div class="boss"><div class="boss-top"><div><div class="boss-name">${x.defeatedAt?'🏆':'⚔'} ${esc(x.title)}</div>${x.details?`<div class="boss-desc">${esc(x.details)}</div>`:''}</div><span class="pill ${x.defeatedAt?'success':''}">${x.defeatedAt?'Победа':ready?'Готов к бою':'Босс'}</span></div><div class="label-row"><span>Шагов к победе</span><strong>${done} / ${target}</strong></div><div class="progress ${x.defeatedAt?'green':''}"><div class="fill" style="width:${done/target*100}%"></div></div><div class="boss-actions">${x.defeatedAt?`<button class="button tiny" data-action="reopen-boss" data-id="${esc(x.id)}">Отменить победу</button>`:`<button class="button tiny primary" data-action="defeat-boss" data-id="${esc(x.id)}" ${ready&&!m.doneAt?'':'disabled'}>Этап реально завершён · +100 XP</button>`}<button class="button tiny danger" data-action="delete-boss" data-id="${esc(x.id)}">Удалить</button></div>${ready&&!x.defeatedAt?'<p class="mini">Шаги пройдены. Подтверди победу, когда результат получен в жизни.</p>':''}</div>`;
+      }).join('');
+    }
+    function renderQuests(){
+      const m=active();$('addQuest').disabled=!m||Boolean(m.doneAt);
+      if(!m){$('questCount').textContent='';$('questList').innerHTML='<div class="empty">Квесты появятся, когда будет миссия.</div>';return;}
+      const q=missionsQuests(),done=q.filter(x=>x.doneDates?.includes(today())).length;
+      $('questCount').textContent=`Выполнено сегодня: ${done} из ${q.length}. Завтра отметки начнутся заново, но опыт останется.`;
+      if(!q.length){$('questList').innerHTML='<div class="empty">Добавь первое повторяющееся действие. Можно привязать его к боссу, чтобы каждый день приближать победу.</div>';return;}
+      $('questList').innerHTML=q.map(x=>{
+        const finished=Array.isArray(x.doneDates)&&x.doneDates.includes(today());
+        const boss=state.bosses.find(b=>b.id===x.bossId);
+        return `<div class="quest ${finished?'done':''}"><input type="checkbox" data-quest="${esc(x.id)}" ${finished?'checked':''} ${m.doneAt?'disabled':''} aria-label="${finished?'Снять отметку':'Выполнить квест'}: ${esc(x.title)}"><div class="quest-main"><div class="quest-title">${esc(x.title)}</div>${boss?`<div class="quest-boss">⚔ ${esc(boss.title)} · 1 удар</div>`:'<div class="quest-boss">Свободный квест · +15 XP</div>'}</div><button class="quest-delete" data-action="delete-quest" data-id="${esc(x.id)}" title="Удалить квест" aria-label="Удалить квест ${esc(x.title)}">×</button></div>`;
+      }).join('');
+    }
+    function renderHealth(){
+      const val=hp(),c=careToday();
+      $('healthNumber').innerHTML=`${val} <small>/ 100 HP</small>`;
+      $('healthFill').style.width=val+'%';
+      $('healthBar').setAttribute('aria-valuenow',String(val));
+      $('healthState').textContent=val>=75?'Сил достаточно':val>=40?'Нужна забота':'Береги себя';
+      $('healthState').className='pill'+(val>=75?' success':'');
+      $('todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date());
+      $('careGrid').innerHTML=Object.keys(limits).map(k=>{
+        const n=clamp(Number(c[k])||0,0,limits[k]);
+        return `<button class="care" data-action="care" data-kind="${k}" ${n>=limits[k]?'disabled':''}><div class="care-top"><span class="care-icon">${careIcons[k]}</span><strong>${careLabels[k]}</strong></div><span>+${rewards[k]} HP · ${n}/${limits[k]}${n>=limits[k]?' ✓':''}</span></button>`;
+      }).join('');
+    }
+    function renderXP(){const score=xp(),level=Math.floor(score/200)+1,within=score%200;$('totalXp').textContent=score+' XP';$('levelText').textContent='Уровень '+level;$('xpNext').textContent=within+' / 200 XP';$('xpFill').style.width=(within/200*100)+'%';}
+    function render(){normalize();renderMission();renderBosses();renderQuests();renderHealth();renderXP();renderArchive();}
+    function openDialog(id){const el=$(id);el.querySelector('form')?.reset();if(id==='questDialog'){$('questBoss').innerHTML='<option value="">Ни к какому (свободный квест)</option>'+missionsBosses().filter(b=>!b.defeatedAt).map(b=>`<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');}el.showModal();}
+    function submitForm(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();const title=e.target.elements.title.value.trim();if(!title)return;fn(e.target,title);e.target.closest('dialog').close();save();render();});}
+    submitForm('missionForm',(form,title)=>{const id=uid();state.missions.push({id,title,details:form.elements.details.value.trim(),createdAt:new Date().toISOString(),doneAt:null,archivedAt:null});state.activeMissionId=id;toast('Новая миссия принята!');});
+    submitForm('bossForm',(form,title)=>{state.bosses.push({id:uid(),missionId:state.activeMissionId,title,details:form.elements.details.value.trim(),steps:Number(form.elements.steps.value),createdAt:new Date().toISOString(),defeatedAt:null});toast('Новый босс появился.');});
+    submitForm('questForm',(form,title)=>{state.quests.push({id:uid(),missionId:state.activeMissionId,title,bossId:form.elements.bossId.value||null,doneDates:[],createdAt:new Date().toISOString()});toast('Квест добавлен.');});
+    $('missionSelect').addEventListener('change',e=>{state.activeMissionId=e.target.value;save();render();});
+    document.addEventListener('change',e=>{
+      const input=e.target.closest('input[data-quest]');if(!input)return;
+      const q=state.quests.find(x=>x.id===input.dataset.quest);if(!q)return;
+      if(!Array.isArray(q.doneDates))q.doneDates=[];
+      if(input.checked&&!q.doneDates.includes(today())){q.doneDates.push(today());toast('Квест выполнен! +15 XP');}
+      if(!input.checked){q.doneDates=q.doneDates.filter(d=>d!==today());toast('Отметка снята.');}
+      save();render();
+    });
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-action]');if(!b)return;
+      const action=b.dataset.action,id=b.dataset.id;
+      if(action==='add-mission')openDialog('missionDialog');
+      if(action==='show-archive'){$('archiveDialog').showModal();}
+      if(action==='archive-mission'){
+        const m=active();if(!m)return;
+        m.archivedAt=new Date().toISOString();
+        state.activeMissionId=null;save();render();toast('Миссия отправлена в архив. Её можно вернуть в любой момент.');
+      }
+      if(action==='restore-mission'){
+        const m=state.missions.find(x=>x.id===id&&x.archivedAt);if(!m)return;
+        m.archivedAt=null;state.activeMissionId=m.id;save();render();
+        $('archiveDialog').close();toast('Миссия вернулась со всем прогрессом!');
+      }
+      if(action==='add-boss'&&active())openDialog('bossDialog');
+      if(action==='add-quest'&&active())openDialog('questDialog');
+      if(action==='close-modal')b.closest('dialog')?.close();
+      if(action==='care'){
+        const k=b.dataset.kind;if(!Object.hasOwn(limits,k))return;
+        const c=careToday();if((c[k]||0)>=limits[k])return;
+        c[k]=(Number(c[k])||0)+1;save();render();toast(`${careLabels[k]} отмечено · +${rewards[k]} HP`);
+      }
+      if(action==='defeat-boss'){
+        const boss=state.bosses.find(x=>x.id===id);
+        if(!boss||boss.defeatedAt||countHits(id)<Number(boss.steps)||active()?.doneAt)return;
+        if(confirm('Ты действительно завершила этап «'+boss.title+'»?')){boss.defeatedAt=new Date().toISOString();save();render();toast('Босс повержен! +100 XP 🏆');}
+      }
+      if(action==='reopen-boss'){
+        const boss=state.bosses.find(x=>x.id===id);if(!boss||!confirm('Вернуть босса в работу?'))return;
+        boss.defeatedAt=null;const m=state.missions.find(x=>x.id===boss.missionId);if(m)m.doneAt=null;save();render();
+      }
+      if(action==='finish-mission'){
+        const m=active(),bosses=missionsBosses();if(!m||m.doneAt||!bosses.length||bosses.some(x=>!x.defeatedAt))return;
+        if(confirm('Поздравляем! Цель «'+m.title+'» достигнута в реальной жизни?')){m.doneAt=new Date().toISOString();save();render();toast('Миссия выполнена! +250 XP ✨');}
+      }
+      if(action==='reopen-mission'){const m=active();if(m&&confirm('Вернуть миссию в работу?')){m.doneAt=null;save();render();}}
+      if(action==='delete-quest'){
+        const q=state.quests.find(x=>x.id===id);if(!q||!confirm('Удалить квест «'+q.title+'» вместе с его отметками?'))return;
+        state.quests=state.quests.filter(x=>x.id!==id);save();render();
+      }
+      if(action==='delete-boss'){
+        const boss=state.bosses.find(x=>x.id===id);if(!boss||!confirm('Удалить босса «'+boss.title+'»? Квесты останутся, но перестанут быть к нему привязаны.'))return;
+        state.bosses=state.bosses.filter(x=>x.id!==id);state.quests.forEach(q=>{if(q.bossId===id)q.bossId=null;});const m=state.missions.find(x=>x.id===boss.missionId);if(m)m.doneAt=null;save();render();
+      }
+      if(action==='delete-mission'){
+        const m=active();if(!m||!confirm('Удалить миссию «'+m.title+'» и всех её боссов и квесты? Это нельзя отменить.'))return;
+        state.quests=state.quests.filter(q=>q.missionId!==m.id);state.bosses=state.bosses.filter(x=>x.missionId!==m.id);state.missions=state.missions.filter(x=>x.id!==m.id);state.activeMissionId=null;save();render();
+      }
+      if(action==='export'){
+        const data=JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2);
+        const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='lisa-guild-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);toast('Резервная копия скачана.');
+      }
+      if(action==='import')$('importFile').click();
+    });
+    $('importFile').addEventListener('change',async e=>{
+      const f=e.target.files?.[0];if(!f)return;
+      try{if(f.size>2e6)throw new Error('Слишком большой файл.');const imported=JSON.parse(await f.text());if(!valid(imported))throw new Error('Файл не похож на сохранение Лисьей гильдии.');if(!confirm('Заменить текущий прогресс данными из файла? Сначала сохрани нынешний прогресс, если нужен.'))return;state=imported;normalize();save();render();toast('Прогресс загружен!');}
+      catch(err){alert('Не удалось загрузить: '+err.message);}finally{e.target.value='';}
+    });
+    load();render();
+    setInterval(()=>{const shown=$('todayLabel').textContent;renderHealth();if(shown!==$('todayLabel').textContent){ensureDayStart();renderMission();renderBosses();renderQuests();renderXP();save();}},60000);
+  })();
+  </script>
+</body>
+</html>
