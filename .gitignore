@@ -1,0 +1,8 @@
+# Local personal save exports — never commit these
+lisa-guild-*.json
+*.local.json
+
+# Development artifacts
+node_modules/
+.DS_Store
+Thumbs.db
